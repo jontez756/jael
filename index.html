@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year Tamara</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body{
+    height:100vh;
+    background: radial-gradient(circle at top, #5e2b97, #1a062b);
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+.container{
+    width:100%;
+    max-width:420px;
+    height:100vh;
+    text-align:center;
+    padding:20px;
+    position:relative;
+}
+
+h1{
+    font-size:2.2rem;
+    margin-top:20px;
+    color:#e0b3ff;
+    text-shadow:0 0 15px #b66dff;
+}
+
+h2{
+    font-size:1.2rem;
+    margin-top:10px;
+    color:#f0d9ff;
+}
+
+.image-box{
+    margin:30px auto;
+    width:220px;
+    height:220px;
+    border-radius:50%;
+    padding:6px;
+    background:linear-gradient(45deg,#c77dff,#7b2cbf,#c77dff);
+    box-shadow:0 0 30px #c77dff;
+}
+
+.image-box img{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.message{
+    margin-top:20px;
+    font-size:1rem;
+    line-height:1.6;
+    color:#f5e6ff;
+}
+
+.from{
+    margin-top:15px;
+    font-size:0.95rem;
+    color:#d8b4fe;
+}
+
+.play-btn{
+    margin-top:25px;
+    padding:12px 25px;
+    border:none;
+    border-radius:30px;
+    background:#9d4edd;
+    color:white;
+    font-size:1rem;
+    box-shadow:0 0 20px #9d4edd;
+    cursor:pointer;
+}
+
+canvas{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+    <h1>Happy New Year 🎆</h1>
+    <h2>jael💜</h2>
+
+    <div class="image-box">
+        <img src="jael 1.jpg" alt="Mary">
+    </div>
+
+    <div class="message">
+        May this New Year bring you endless happiness,  
+        beautiful moments, and dreams coming true.  
+        May your purple dreams shine brighter than fireworks ✨
+    </div>
+
+    <div class="from">
+        — From <strong>jones</strong>
+    </div>
+
+    <button class="play-btn" onclick="playMusic()">▶ Play Music</button>
+
+    <audio id="bg-music" src="Marioo feat Harmonize - Wangu  Visualiser .mp3" loop></audio>
+</div>
+
+<script>
+/* MUSIC */
+function playMusic(){
+    document.getElementById("bg-music").play();
+}
+
+/* FIREWORKS */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fireworks = [];
+
+class Firework{
+    constructor(){
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height;
+        this.targetY = Math.random() * canvas.height / 2;
+        this.radius = 2;
+        this.speed = Math.random() * 3 + 4;
+        this.exploded = false;
+        this.particles = [];
+    }
+
+    update(){
+        if(!this.exploded){
+            this.y -= this.speed;
+            if(this.y <= this.targetY){
+                this.exploded = true;
+                for(let i=0;i<40;i++){
+                    this.particles.push({
+                        x:this.x,
+                        y:this.y,
+                        dx:(Math.random()-0.5)*5,
+                        dy:(Math.random()-0.5)*5,
+                        life:60
+                    });
+                }
+            }
+        }
+    }
+
+    draw(){
+        if(!this.exploded){
+            ctx.fillStyle="#c77dff";
+            ctx.beginPath();
+            ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+            ctx.fill();
+        }else{
+            this.particles.forEach(p=>{
+                ctx.fillStyle="#e0aaff";
+                ctx.beginPath();
+                ctx.arc(p.x,p.y,2,0,Math.PI*2);
+                ctx.fill();
+                p.x += p.dx;
+                p.y += p.dy;
+                p.life--;
+            });
+            this.particles = this.particles.filter(p=>p.life>0);
+        }
+    }
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(Math.random()<0.05){
+        fireworks.push(new Firework());
+    }
+    fireworks.forEach(f=>{
+        f.update();
+        f.draw();
+    });
+    fireworks = fireworks.filter(f=>!f.exploded || f.particles.length>0);
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
